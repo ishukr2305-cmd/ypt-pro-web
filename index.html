@@ -256,7 +256,7 @@
     // =========================================================================
     // OPTIONAL: PASTE YOUR GOOGLE WEB OAUTH CLIENT ID BELOW FOR 1-TAP GOOGLE LOGIN
     // =========================================================================
-    const DEFAULT_GOOGLE_CLIENT_ID = "PASTE_GOOGLE_CLIENT_ID_HERE";
+    const DEFAULT_GOOGLE_CLIENT_ID = "491482694056-fhv2rb44rqnksbupauhhauc1uohjrd74.apps.googleusercontent.com";
     // =========================================================================
 
     const $ = (id) => document.getElementById(id);
@@ -358,7 +358,7 @@
     function getGoogleClientId() {
       const saved = localStorage.getItem('ypt_google_client_id') || '';
       if (saved) return saved;
-      return DEFAULT_GOOGLE_CLIENT_ID !== 'PASTE_GOOGLE_CLIENT_ID_HERE' ? DEFAULT_GOOGLE_CLIENT_ID : '';
+      return DEFAULT_GOOGLE_CLIENT_ID !== '491482694056-fhv2rb44rqnksbupauhhauc1uohjrd74.apps.googleusercontent.com' ? DEFAULT_GOOGLE_CLIENT_ID : '';
     }
 
     function initGoogleButton() {
