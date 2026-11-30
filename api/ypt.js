@@ -9,12 +9,11 @@ module.exports = async (req, res) => {
   try {
     const { host = 'https://pi.tgclab.com', path, method = 'GET', jwt, body } = req.body || {};
 
-    // Safety check: only allow official YPT servers
-    const ALLOWED_HOSTS = ['https://pi.tgclab.com'];
+    const ALLOWED_HOSTS = ['https://pi.tgclab.com', 'https://picf.tgclab.com'];
     if (!ALLOWED_HOSTS.includes(host)) {
       return res.status(400).json({ error: 'Host not allowed' });
     }
-    if (!path || typeof path !== 'string' || !path.startsWith('/') || path.includes('..')) {
+    if (!path || typeof path !== 'string' || !path.startsWith('/') || path.includes('..') || path.includes('://')) {
       return res.status(400).json({ error: 'Invalid path' });
     }
 
