@@ -142,4 +142,926 @@
 
       <!-- Mini Ambient Sound Player -->
       <div class="ypt-card rounded-2xl p-3.5 space-y-2.5">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">F
+        <div class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Focus Sound</div>
+        <div class="grid grid-cols-3 gap-1.5 text-[11px] font-semibold">
+          <button onclick="toggleNoise('off')" id="noise-off" class="py-1.5 rounded-lg accent-bg text-white">Off</button>
+          <button onclick="toggleNoise('rain')" id="noise-rain" class="py-1.5 rounded-lg bg-black/30 text-gray-300 hover:bg-white/10">Rain</button>
+          <button onclick="toggleNoise('brown')" id="noise-brown" class="py-1.5 rounded-lg bg-black/30 text-gray-300 hover:bg-white/10">Deep</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom User Card -->
+    <div class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-xs text-gray-400">Theme</span>
+        <select id="theme-select" onchange="setTheme(this.value)" class="px-2.5 py-1 rounded-lg bg-black/40 border border-gray-700 text-xs text-gray-200">
+          <option value="dark">YPT Dark</option>
+          <option value="amoled">AMOLED</option>
+          <option value="midnight">Midnight</option>
+        </select>
+      </div>
+      <div class="ypt-card rounded-2xl p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="side-user-name" class="text-sm font-bold truncate">Loading...</div>
+          <div id="side-user-cat" class="text-[11px] text-gray-400 truncate">Students</div>
+        </div>
+        <button onclick="logout()" title="Sign Out" class="p-2 rounded-xl bg-black/30 text-gray-400 hover:text-red-400 text-xs">Exit</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT SHELL -->
+  <div class="flex-1 flex flex-col h-full overflow-hidden">
+
+    <!-- TOP BAR -->
+    <header class="ypt-sidebar border-b px-4 lg:px-6 py-3 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="lg:hidden w-8 h-8 rounded-xl accent-bg flex items-center justify-center font-black text-white text-sm">Y</div>
+        <div>
+          <div class="text-sm font-bold flex items-center gap-2">
+            <span id="header-title">Home</span>
+            <span id="live-pill" class="hidden text-[10px] px-2 py-0.5 rounded-full accent-soft-bg accent-text font-bold animate-pulse">● STUDYING</span>
+          </div>
+          <div id="today-date" class="text-[11px] text-gray-400"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openFocusMode()" class="px-3 py-1.5 rounded-xl ypt-card text-xs font-semibold hover:border-orange-500 transition">⛶ Focus Mode</button>
+        <button onclick="syncAll()" id="sync-btn" class="px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold hover:opacity-90 transition">↻ Sync</button>
+        <button onclick="logout()" class="lg:hidden px-2.5 py-1.5 rounded-xl ypt-card text-xs text-gray-400">Exit</button>
+      </div>
+    </header>
+
+    <!-- SCROLLABLE WORKSPACE -->
+    <main class="flex-1 overflow-y-auto p-3.5 lg:p-6 pb-24 lg:pb-6">
+
+      <!-- VIEW 1: HOME (YPT TIMER + SUBJECTS + LIVE GROUP & CHAT) -->
+      <div id="view-home" class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- LEFT: YPT HERO CLOCK + SUBJECTS -->
+        <div id="home-timer-col" class="lg:col-span-5 space-y-4">
+          <!-- D-Day Pill Bar -->
+          <div onclick="switchMainView('planner')" class="cursor-pointer ypt-card ypt-card-hover rounded-2xl px-4 py-3 flex items-center justify-between transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-2 h-8 rounded-full accent-bg shrink-0"></span>
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase tracking-wider text-gray-400">Primary D-Day</div>
+                <div id="dday-title" class="text-sm font-bold truncate">Tap to add D-Day</div>
+              </div>
+            </div>
+            <span id="dday-badge" class="px-3 py-1 rounded-xl accent-soft-bg accent-text font-black text-sm shrink-0">D-?</span>
+          </div>
+
+          <!-- Official YPT Hero Clock Card -->
+          <div class="rounded-3xl p-6 text-center relative overflow-hidden border border-orange-500/20 bg-gradient-to-b from-[#1f1612] via-[#151821] to-[#13161e] shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+              <div class="inline-flex bg-black/40 p-1 rounded-full text-[11px] font-semibold">
+                <button id="mode-stopwatch" onclick="setClockMode('stopwatch')" class="px-3 py-1 rounded-full accent-bg text-white">Stopwatch</button>
+                <button id="mode-pomo" onclick="setClockMode('pomo')" class="px-3 py-1 rounded-full text-gray-400">Pomodoro</button>
+              </div>
+              <span class="text-[11px] text-gray-400 font-medium" id="clock-mode-tag">Live Sync</span>
+            </div>
+
+            <div id="main-clock" class="text-5xl sm:text-6xl font-black tabular tracking-tight text-white my-2">00:00:00</div>
+            <div id="pomo-subclock" class="hidden text-xs accent-text font-bold tabular mb-1">Pomodoro 25:00 · Focus</div>
+            <div id="active-subject-label" class="text-xs font-medium text-gray-400 h-4">Tap ▶ on any subject below</div>
+
+            <!-- YPT DayLog Trio: Max Focus & Rest Time -->
+            <div class="grid grid-cols-2 gap-2 mt-5 pt-4 border-t border-white/5 text-xs">
+              <div class="bg-black/25 rounded-xl py-2 px-3">
+                <div class="text-[10px] text-gray-400">Max Focus</div>
+                <div id="stat-max-focus" class="font-bold tabular text-gray-200 mt-0.5">00:00:00</div>
+              </div>
+              <div class="bg-black/25 rounded-xl py-2 px-3">
+                <div class="text-[10px] text-gray-400">Rest Time</div>
+                <div id="stat-rest-time" class="font-bold tabular text-gray-200 mt-0.5">00:00:00</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- YPT Subjects List -->
+          <div class="ypt-card rounded-3xl p-4">
+            <div class="flex items-center justify-between mb-3 px-1">
+              <h2 class="text-sm font-bold">Subjects</h2>
+              <span class="text-[11px] text-gray-400" id="subject-count-label">0 subjects</span>
+            </div>
+            <div id="subjects-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: REAL YPT STUDY ROOM & LIVE GROUP CHAT -->
+        <div id="home-group-col" class="hidden lg:flex lg:col-span-7 flex-col space-y-4">
+          <!-- Group Switcher & Explore Button -->
+          <div class="ypt-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 flex-1 min-w-[200px]">
+              <div class="w-8 h-8 rounded-xl accent-soft-bg accent-text flex items-center justify-center font-bold text-xs shrink-0">G</div>
+              <select id="group-select" onchange="selectGroup(this.value)" class="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-gray-700 text-xs font-bold text-white focus:outline-none"></select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openExploreModal()" class="px-3 py-2 rounded-xl accent-bg text-white text-xs font-bold">🔍 Explore</button>
+              <button onclick="leaveCurrentGroup()" title="Leave Group" class="px-2.5 py-2 rounded-xl bg-black/30 border border-gray-700 text-xs text-gray-400 hover:text-red-400">Leave</button>
+            </div>
+          </div>
+
+          <!-- Study Room / Chat Toggle -->
+          <div class="ypt-card rounded-2xl p-1 grid grid-cols-2 gap-1 text-xs font-bold">
+            <button onclick="switchGroupPanel('room')" id="gp-btn-room" class="py-2.5 rounded-xl accent-bg text-white">Study Room (<span id="room-active-count">0</span> studying)</button>
+            <button onclick="switchGroupPanel('chat')" id="gp-btn-chat" class="py-2.5 rounded-xl text-gray-400">Group Chat</button>
+          </div>
+
+          <!-- Study Room Desk Grid -->
+          <div id="gp-room" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+          <!-- Messaging-Style Group Chat -->
+          <div id="gp-chat" class="hidden ypt-card rounded-3xl flex flex-col h-[540px] overflow-hidden">
+            <div class="px-4 py-3 border-b border-gray-800/80 flex items-center justify-between">
+              <div class="text-xs font-bold" id="chat-group-title">Group Chat</div>
+              <button onclick="fetchChat()" class="text-[11px] text-gray-400 hover:text-white">↻ Refresh</button>
+            </div>
+            <div id="chat-messages" class="flex-1 p-4 space-y-3 overflow-y-auto text-xs bg-black/15"></div>
+            <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-gray-800/80 flex gap-2 bg-black/25">
+              <input id="chat-input" type="text" maxlength="500" placeholder="Send a message to your study group..." class="flex-1 px-4 py-2.5 rounded-2xl bg-black/40 border border-gray-700 text-xs text-white focus:outline-none focus:border-orange-500" />
+              <button type="submit" class="px-5 py-2.5 rounded-2xl accent-bg text-white text-xs font-bold hover:opacity-90">Send</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: PLANNER & D-DAY -->
+      <div id="view-planner" class="hidden max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="ypt-card rounded-3xl p-5">
+          <h2 class="text-base font-bold mb-1">Today's Planner</h2>
+          <p class="text-xs text-gray-400 mb-4">Synced directly with YPT mobile To-Dos</p>
+          <form onsubmit="createTodo(event)" class="flex gap-2 mb-4">
+            <input id="todo-input" type="text" placeholder="Add a new study task..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/40 border border-gray-700 text-xs text-white focus:outline-none focus:border-orange-500" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl accent-bg text-white text-xs font-bold">Add</button>
+          </form>
+          <div id="todos-list" class="space-y-2"></div>
+        </div>
+
+        <div class="ypt-card rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold">D-Day Countdowns</h2>
+              <p class="text-xs text-gray-400">Exam & target dates</p>
+            </div>
+            <button onclick="createDDayPrompt()" class="px-3.5 py-2 rounded-xl accent-bg text-white text-xs font-bold">+ Add D-Day</button>
+          </div>
+          <div id="ddays-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: INSIGHTS & RANKINGS -->
+      <div id="view-insights" class="hidden max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-5">
+        <!-- Subject Donut + Breakdown -->
+        <div class="md:col-span-5 ypt-card rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">Today's Breakdown</h2>
+            <span id="cat-rank-pill" class="text-[11px] px-2.5 py-1 rounded-full accent-soft-bg accent-text font-bold">Rank #--</span>
+          </div>
+          <div id="donut-container" class="flex justify-center py-2"></div>
+          <div id="subject-breakdown" class="space-y-2.5 text-xs"></div>
+        </div>
+
+        <!-- Group Leaderboard -->
+        <div class="md:col-span-7 ypt-card rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold">Group Rankings</h2>
+              <p class="text-xs text-gray-400" id="rank-group-name">Selected Study Group</p>
+            </div>
+            <div class="flex gap-1 bg-black/35 p-1 rounded-xl text-xs font-semibold">
+              <button onclick="loadRanks('day')" id="rank-day" class="px-3 py-1 rounded-lg accent-bg text-white">Day</button>
+              <button onclick="loadRanks('week')" id="rank-week" class="px-3 py-1 rounded-lg text-gray-400">Week</button>
+              <button onclick="loadRanks('month')" id="rank-month" class="px-3 py-1 rounded-lg text-gray-400">Month</button>
+            </div>
+          </div>
+          <div id="ranks-list" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- EXPLORE GROUPS MODAL -->
+  <div id="explore-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg ypt-card rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Explore YPT Groups</h3>
+        <button onclick="closeExploreModal()" class="text-gray-400 hover:text-white text-sm px-2">✕</button>
+      </div>
+      <form onsubmit="event.preventDefault(); searchGroups();" class="flex gap-2">
+        <input id="group-search-input" type="text" placeholder="Search JEE, NEET, UPSC, Coding..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/40 border border-gray-700 text-xs text-white focus:outline-none focus:border-orange-500" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl accent-bg text-white text-xs font-bold">Search</button>
+      </form>
+      <div id="group-search-results" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN FOCUS MODE -->
+  <div id="focus-overlay" class="hidden fixed inset-0 z-40 bg-black flex flex-col items-center justify-center p-6 text-center">
+    <div class="w-14 h-14 rounded-3xl accent-soft-bg accent-text flex items-center justify-center mb-4">
+      <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2c.6 3.2-1.5 5.4-1.5 5.4s2.8-.6 3.7-3.1C16.9 6.6 18 9.6 18 12.5 18 16.6 15.3 20 12 20s-6-3.4-6-7.5c0-3.8 2.7-7.7 6-10.5z"/></svg>
+    </div>
+    <div id="focus-subject" class="text-lg font-bold text-gray-300 mb-3">Ready to focus</div>
+    <div id="focus-timer" class="text-6xl sm:text-8xl font-black tabular text-white tracking-tight mb-8">00:00:00</div>
+    <div class="flex gap-3">
+      <button id="focus-toggle-btn" onclick="toggleFocusPause()" class="px-8 py-3.5 rounded-2xl accent-bg text-white font-bold text-sm">Pause</button>
+      <button onclick="closeFocusMode()" class="px-8 py-3.5 rounded-2xl ypt-card text-gray-300 font-semibold text-sm">Exit</button>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAV (REAL YPT 4-TAB BAR) -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 ypt-sidebar border-t grid grid-cols-4 py-2 z-30 text-[10px] font-semibold">
+    <button onclick="switchMobileTab('timer')" id="mob-timer" class="flex flex-col items-center gap-0.5 accent-text">⏱<span>Home</span></button>
+    <button onclick="switchMobileTab('groups')" id="mob-groups" class="flex flex-col items-center gap-0.5 text-gray-400">🔥<span>Groups</span></button>
+    <button onclick="switchMobileTab('planner')" id="mob-planner" class="flex flex-col items-center gap-0.5 text-gray-400">📅<span>Planner</span></button>
+    <button onclick="switchMobileTab('insights')" id="mob-insights" class="flex flex-col items-center gap-0.5 text-gray-400">📊<span>Insights</span></button>
+  </nav>
+
+  <script>
+    // OPTIONAL: Paste Google OAuth Web Client ID here
+    const DEFAULT_GOOGLE_CLIENT_ID = "PASTE_GOOGLE_CLIENT_ID_HERE";
+
+    const $ = (id) => document.getElementById(id);
+    const DEVICE_MODEL = 'SM-S921N';
+    const YPT_VERSION = 810046;
+
+    let state = {
+      jwt: localStorage.getItem('ypt_jwt') || '',
+      user: { nickname: '', category: '', categoryId: 0, countryId: 23, userId: 0 },
+      subjects: [],
+      todayMs: 0,
+      restMs: 0,
+      maxMs: 0,
+      subjectMs: {},
+      activeSession: JSON.parse(localStorage.getItem('ypt_running') || 'null'),
+      groups: [],
+      selectedGroupId: Number(localStorage.getItem('ypt_group_id') || 0),
+      members: [],
+      membersFetchedAt: Date.now(),
+      messages: [],
+      lastMsgKey: '',
+      todos: [],
+      ddays: [],
+      ranks: [],
+      myCatRank: null,
+      rankPeriod: 'day',
+      mainView: 'home',
+      groupPanel: 'room',
+      clockMode: 'stopwatch',
+      pomo: { phase: 'focus', endsAt: 0, focusMin: 25, breakMin: 5 },
+      noiseCtx: null,
+      noiseNode: null
+    };
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function fmtMs(ms) {
+      const sec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+    function colorFromInt(val) {
+      if (!val) return '#ff6b00';
+      return '#' + ((val >>> 0) & 0xFFFFFF).toString(16).padStart(6, '0');
+    }
+    function studyDateYmd() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function gmtOffsetIso(dateObj) {
+      const tzMin = -dateObj.getTimezoneOffset();
+      const sign = tzMin >= 0 ? '+' : '-';
+      const abs = Math.abs(tzMin);
+      const pad = n => String(n).padStart(2, '0');
+      return `${dateObj.getFullYear()}-${pad(dateObj.getMonth()+1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}${sign}${pad(Math.floor(abs/60))}:${pad(abs%60)}`;
+    }
+
+    async function yptFetch(path, { method = 'GET', body = null, auth = true, host = 'https://pi.tgclab.com' } = {}) {
+      const res = await fetch('/api/ypt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ host, path, method, jwt: auth ? state.jwt : null, body })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    // Theme
+    window.setTheme = (t) => {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('ypt_theme', t);
+      $('theme-select').value = t;
+    };
+    setTheme(localStorage.getItem('ypt_theme') || 'dark');
+
+    // Auth & Google Login
+    window.switchAuthTab = (tab) => {
+      const isEmail = tab === 'email';
+      $('email-login-form').classList.toggle('hidden', !isEmail);
+      $('jwt-login-form').classList.toggle('hidden', isEmail);
+      $('auth-tab-email').className = `py-2 rounded-lg ${isEmail ? 'accent-bg text-white' : 'text-gray-400'}`;
+      $('auth-tab-jwt').className = `py-2 rounded-lg ${!isEmail ? 'accent-bg text-white' : 'text-gray-400'}`;
+    };
+
+    function showAuthErr(msg) {
+      $('auth-error').textContent = msg;
+      $('auth-error').classList.remove('hidden');
+    }
+
+    function getGoogleClientId() {
+      const saved = localStorage.getItem('ypt_google_client_id') || '';
+      if (saved) return saved;
+      return DEFAULT_GOOGLE_CLIENT_ID !== 'PASTE_GOOGLE_CLIENT_ID_HERE' ? DEFAULT_GOOGLE_CLIENT_ID : '';
+    }
+
+    function initGoogleButton() {
+      const cid = getGoogleClientId();
+      if (!cid || !window.google?.accounts?.id) {
+        $('google-setup-fallback').classList.remove('hidden');
+        return;
+      }
+      $('google-setup-fallback').classList.add('hidden');
+      google.accounts.id.initialize({ client_id: cid, callback: handleGoogleCredential });
+      google.accounts.id.renderButton($('google-btn-container'), { theme: 'filled_black', size: 'large', width: 340, text: 'continue_with' });
+    }
+
+    window.promptGoogleClientId = () => {
+      const cid = prompt("Paste your Google Web OAuth Client ID:");
+      if (cid && cid.trim()) {
+        localStorage.setItem('ypt_google_client_id', cid.trim());
+        initGoogleButton();
+      }
+    };
+
+    async function handleGoogleCredential(response) {
+      try {
+        const payload = JSON.parse(atob(response.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        const res = await yptFetch('/user/social/sign-up-jwt', {
+          method: 'POST', auth: false,
+          body: { accessToken: '', providerId: 'g' + payload.sub, email: payload.email || '', loginProvider: 'Google', new: true, getx: true, version: YPT_VERSION, language: 'en' }
+        });
+        if (!res.s || !res.jwt) throw new Error(res.m || `Google sign-in failed (code ${res.c})`);
+        finishLogin(res.jwt);
+      } catch (err) { showAuthErr(err.message); }
+    }
+
+    window.loginWithEmail = async (e) => {
+      e.preventDefault();
+      $('auth-error').classList.add('hidden');
+      $('email-submit-btn').textContent = 'Signing in...';
+      try {
+        const res = await yptFetch('/user/sign-in-jwt', {
+          method: 'POST', auth: false,
+          body: { email: $('login-email').value.trim(), password: $('login-password').value, loginProvider: 'Email', new: true, getx: true, language: 'en' }
+        });
+        if (!res.s || !res.jwt) {
+          const map = { '112': 'Incorrect password.', '113': 'Email not registered on YPT.', '114': 'Account suspended.' };
+          throw new Error(map[String(res.c)] || res.m || `Login failed (code ${res.c})`);
+        }
+        finishLogin(res.jwt);
+      } catch (err) { showAuthErr(err.message); }
+      finally { $('email-submit-btn').textContent = 'Sign In to Yeolpumta'; }
+    };
+
+    window.loginWithJwt = async (e) => {
+      e.preventDefault();
+      const raw = $('login-jwt').value.trim().replace(/^JWT\s+/i, '').replace(/^Bearer\s+/i, '');
+      if (raw) finishLogin(raw);
+    };
+
+    function finishLogin(jwt) {
+      state.jwt = jwt;
+      localStorage.setItem('ypt_jwt', jwt);
+      $('auth-screen').classList.add('hidden');
+      syncAll();
+    }
+
+    window.logout = () => {
+      localStorage.removeItem('ypt_jwt');
+      localStorage.removeItem('ypt_running');
+      state.jwt = '';
+      state.activeSession = null;
+      $('auth-screen').classList.remove('hidden');
+      initGoogleButton();
+    };
+
+    // Full Sync
+    window.syncAll = async () => {
+      if (!state.jwt) return;
+      $('sync-btn').textContent = '↻ ...';
+      try {
+        const info = await yptFetch('/user/v2/reload/info', {
+          method: 'POST',
+          body: { pv: 0, cd: { su: null, sbu: null, cu: null, eu: null, du: null, tu: null } }
+        });
+
+        state.user = {
+          nickname: info.n || info.p?.n || 'YPT User',
+          category: info.ct || 'Students',
+          categoryId: info.ci || 0,
+          countryId: info.coid || 23,
+          userId: info.p?.id || info.p?.ud || info.ud || 0
+        };
+        state.todayMs = info.dl?.sm || 0;
+        state.restMs = info.dl?.rm || 0;
+        state.maxMs = info.dl?.mm || 0;
+        state.subjects = (info.ss || []).filter(s => !s.dl).sort((a, b) => (a.or || 0) - (b.or || 0));
+
+        try {
+          const dayRes = await yptFetch(`/logs/day?date=${studyDateYmd()}`);
+          const map = {};
+          const addArr = (arr) => (arr || []).forEach(e => {
+            const ms = e.sm || e.studyMs || e.durationMs || 0;
+            if (ms <= 0) return;
+            const id = e.si || e.sid || e.subjectId;
+            const t = e.subject || e.tt || e.t || e.title;
+            if (id) map[`id_${id}`] = (map[`id_${id}`] || 0) + ms;
+            if (t) map[`t_${t}`] = (map[`t_${t}`] || 0) + ms;
+          });
+          addArr(dayRes.dl?.ls); addArr(dayRes.dl?.ss); addArr(dayRes.ls);
+          state.subjectMs = map;
+        } catch {}
+
+        try {
+          if (state.user.categoryId) {
+            const rk = await yptFetch(`/logs/my-category-rank?category_id=${state.user.categoryId}&country_id=${state.user.countryId}`);
+            if (rk.s) state.myCatRank = rk.mr;
+          }
+        } catch {}
+
+        await Promise.all([fetchMyGroups(), fetchDDays(), fetchTodos()]);
+        renderHeader();
+        renderSubjects();
+        renderInsights();
+      } catch (err) {
+        if (String(err.message).includes('401')) logout();
+      } finally {
+        $('sync-btn').textContent = '↻ Sync';
+      }
+    };
+
+    // Timer
+    window.toggleSubject = async (idx) => {
+      const sub = state.subjects[idx];
+      if (!sub) return;
+      const title = sub.tt || sub.t || sub.title || 'Study';
+
+      if (state.activeSession?.title === title) {
+        await stopStudy();
+      } else {
+        if (state.activeSession) await stopStudy(false);
+        try {
+          await yptFetch('/study/start', { method: 'POST', body: { subject: title, deviceModel: DEVICE_MODEL, taskId: null } });
+          state.activeSession = { id: sub.id || sub.sid, title, startedAt: Date.now() };
+          localStorage.setItem('ypt_running', JSON.stringify(state.activeSession));
+          if (state.clockMode === 'pomo') {
+            state.pomo.phase = 'focus';
+            state.pomo.endsAt = Date.now() + state.pomo.focusMin * 60000;
+          }
+          renderSubjects();
+          fetchMembers();
+        } catch (err) { alert('Start failed: ' + err.message); }
+      }
+    };
+
+    async function stopStudy(refresh = true) {
+      if (!state.activeSession) return;
+      const startedAt = state.activeSession.startedAt;
+      try {
+        const res = await yptFetch('/study/stop', { method: 'POST', body: { startedAt, deviceModel: DEVICE_MODEL } });
+        if (res.dl?.sm != null) state.todayMs = res.dl.sm;
+      } catch (err) { alert('Stop error: ' + err.message); }
+      state.activeSession = null;
+      localStorage.removeItem('ypt_running');
+      document.title = 'Yeolpumta Web';
+      if (refresh) await syncAll();
+    }
+
+    // Pomodoro & Sound
+    window.setClockMode = (m) => {
+      state.clockMode = m;
+      $('mode-stopwatch').className = `px-3 py-1 rounded-full ${m === 'stopwatch' ? 'accent-bg text-white' : 'text-gray-400'}`;
+      $('mode-pomo').className = `px-3 py-1 rounded-full ${m === 'pomo' ? 'accent-bg text-white' : 'text-gray-400'}`;
+      $('pomo-subclock').classList.toggle('hidden', m !== 'pomo');
+      if (m === 'pomo' && state.activeSession) {
+        state.pomo.phase = 'focus';
+        state.pomo.endsAt = Date.now() + state.pomo.focusMin * 60000;
+      }
+    };
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = 660;
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.8);
+      } catch {}
+    }
+
+    window.toggleNoise = (type) => {
+      ['off', 'rain', 'brown'].forEach(t => {
+        $(`noise-${t}`).className = `py-1.5 rounded-lg ${t === type ? 'accent-bg text-white' : 'bg-black/30 text-gray-300 hover:bg-white/10'}`;
+      });
+      if (state.noiseNode) { try { state.noiseNode.disconnect(); } catch {} state.noiseNode = null; }
+      if (type === 'off') return;
+      try {
+        if (!state.noiseCtx) state.noiseCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const ctx = state.noiseCtx;
+        if (ctx.state === 'suspended') ctx.resume();
+        const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < data.length; i++) {
+          const w = Math.random() * 2 - 1;
+          last = type === 'brown' ? (last + 0.02 * w) / 1.02 : (last + 0.1 * w) / 1.1;
+          data[i] = last * (type === 'brown' ? 0.5 : 0.25);
+        }
+        const src = ctx.createBufferSource(), gain = ctx.createGain();
+        src.buffer = buf; src.loop = true; gain.gain.value = 0.25;
+        src.connect(gain); gain.connect(ctx.destination); src.start();
+        state.noiseNode = gain;
+      } catch {}
+    };
+
+    // Groups
+    async function fetchMyGroups() {
+      const res = await yptFetch('/group/groups/v2');
+      const seen = new Set(), all = [];
+      ['gs', 'ms', 'cs', 'ps'].forEach(k => {
+        (res[k] || []).forEach(g => {
+          const id = g.id || g.gd;
+          if (id && g.t && !seen.has(id)) { seen.add(id); all.push({ id, title: g.t, mc: g.mc || 0 }); }
+        });
+      });
+      state.groups = all;
+      const sel = $('group-select');
+      if (!all.length) {
+        sel.innerHTML = '<option value="0">No joined groups — Click Explore</option>';
+        state.selectedGroupId = 0;
+        return;
+      }
+      if (!all.some(g => g.id === state.selectedGroupId)) state.selectedGroupId = all[0].id;
+      sel.innerHTML = all.map(g => `<option value="${g.id}" ${g.id === state.selectedGroupId ? 'selected' : ''}>${esc(g.title)} (${g.mc})</option>`).join('');
+      const activeG = all.find(g => g.id === state.selectedGroupId);
+      $('chat-group-title').textContent = activeG ? activeG.title : 'Group Chat';
+      $('rank-group-name').textContent = activeG ? activeG.title : 'Study Group';
+      await Promise.all([fetchMembers(), fetchChat(), loadRanks(state.rankPeriod)]);
+    }
+
+    window.selectGroup = async (gid) => {
+      state.selectedGroupId = Number(gid);
+      localStorage.setItem('ypt_group_id', gid);
+      state.lastMsgKey = '';
+      const activeG = state.groups.find(g => g.id === state.selectedGroupId);
+      $('chat-group-title').textContent = activeG ? activeG.title : 'Group Chat';
+      $('rank-group-name').textContent = activeG ? activeG.title : 'Study Group';
+      await Promise.all([fetchMembers(), fetchChat(), loadRanks(state.rankPeriod)]);
+    };
+
+    window.openExploreModal = () => {
+      $('explore-modal').classList.remove('hidden');
+      searchGroups();
+    };
+    window.closeExploreModal = () => $('explore-modal').classList.add('hidden');
+
+    window.searchGroups = async () => {
+      const q = $('group-search-input').value.trim();
+      const box = $('group-search-results');
+      box.innerHTML = '<div class="text-xs text-gray-400 py-4 text-center">Loading groups...</div>';
+      const qs = new URLSearchParams({
+        category_id: '0', order_type: 'promotedAt', only_available: 'false',
+        only_open: 'false', only_cam: 'false', page: '1',
+        country_id: String(state.user.countryId || 23), p: 'true', ...(q ? { q } : {})
+      });
+      const res = await yptFetch(`/group/list-new-2?${qs}`);
+      const list = res.gs || [];
+      box.innerHTML = list.slice(0, 20).map(g => `
+        <div class="flex items-center justify-between bg-black/35 border border-gray-800 rounded-2xl p-3 text-xs">
+          <div class="min-w-0 pr-3">
+            <div class="font-bold text-white truncate">${esc(g.t)}</div>
+            <div class="text-[11px] text-gray-400 mt-0.5">${esc(g.c || 'Study')} · ${g.mc || 0} members</div>
+          </div>
+          <button onclick="joinGroup(${g.id || g.gd})" class="px-4 py-1.5 rounded-xl accent-bg text-white font-bold shrink-0">Join</button>
+        </div>
+      `).join('') || '<div class="text-xs text-gray-500 text-center py-6">No matching groups found.</div>';
+    };
+
+    window.joinGroup = async (gid) => {
+      const res = await yptFetch('/group/join/v2', {
+        method: 'POST',
+        body: { id: gid, release: true, canCam: true, nickname: state.user.nickname || 'User', p: true }
+      });
+      if (res.s) {
+        closeExploreModal();
+        state.selectedGroupId = gid;
+        await fetchMyGroups();
+      } else {
+        alert(res.m || 'Could not join (may require password or be full).');
+      }
+    };
+
+    window.leaveCurrentGroup = async () => {
+      if (!state.selectedGroupId || !confirm('Leave this study group?')) return;
+      const res = await yptFetch('/group/leave/v2', { method: 'POST', body: { id: state.selectedGroupId, group_id: state.selectedGroupId } });
+      if (res.s) await fetchMyGroups();
+    };
+
+    async function fetchMembers() {
+      if (!state.selectedGroupId) return;
+      const cid = state.user.countryId || 23;
+      const res = await yptFetch(`/logs/group/members/v2?groupID=${state.selectedGroupId}&countryID=${cid}&isLooking=false&version=${YPT_VERSION}`);
+      state.members = res.ms || [];
+      state.membersFetchedAt = Date.now();
+      renderRoom();
+    }
+
+    window.shakeMember = async (uid, name) => {
+      if (!state.selectedGroupId) return;
+      const res = await yptFetch('/group/push/shake', { method: 'POST', body: { user_id: uid, group_id: state.selectedGroupId, from: state.user.nickname } });
+      alert(res.s ? `Waved at ${name}!` : 'Could not nudge right now.');
+    };
+
+    window.fetchChat = async () => {
+      if (!state.selectedGroupId) return;
+      const res = await yptFetch(`/chat/group/messages?group_id=${state.selectedGroupId}&include_meta=true`);
+      state.messages = res.m || res.messages || [];
+      renderChat();
+    };
+
+    window.sendChatMessage = async (e) => {
+      e.preventDefault();
+      const input = $('chat-input');
+      const msg = input.value.trim();
+      if (!msg || !state.selectedGroupId) return;
+      input.value = '';
+      await yptFetch('/chat/group/message', { method: 'POST', body: { group_id: state.selectedGroupId, message: msg } });
+      await fetchChat();
+    };
+
+    window.reactMsg = async (idx, emoji) => {
+      if (!idx || !state.selectedGroupId) return;
+      await yptFetch('/chat/group/reaction', { method: 'POST', body: { group_id: state.selectedGroupId, idx, reaction: emoji } });
+      await fetchChat();
+    };
+
+    // Planner & D-Day
+    async function fetchDDays() {
+      try {
+        const res = await yptFetch('/user/d-day/get');
+        state.ddays = res.ddays || res.dl || res.r || res.ls || res.d || [];
+        renderDDays();
+      } catch {}
+    }
+
+    window.createDDayPrompt = async () => {
+      const title = prompt("Exam / Goal name:");
+      if (!title) return;
+      const date = prompt("Target Date (YYYY-MM-DD):", studyDateYmd());
+      if (!date) return;
+      await yptFetch('/user/d-day/create', { method: 'POST', body: { title: title.trim(), date: date.trim(), color: 0xFFFF6B00 } });
+      await fetchDDays();
+    };
+
+    window.deleteDDay = async (id) => {
+      await yptFetch('/user/d-day/delete', { method: 'POST', body: { id } });
+      await fetchDDays();
+    };
+
+    async function fetchTodos() {
+      try {
+        const now = new Date();
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+        const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2);
+        const qs = new URLSearchParams({ start_at: gmtOffsetIso(start), end_at: gmtOffsetIso(end), is_unscheduled: 'true' });
+        const res = await yptFetch(`/study/study-plan/get-by-date?${qs}`);
+        state.todos = res.r || res.todos || [];
+        renderTodos();
+      } catch {}
+    }
+
+    window.createTodo = async (e) => {
+      e.preventDefault();
+      const title = $('todo-input').value.trim();
+      if (!title) return;
+      $('todo-input').value = '';
+      await yptFetch('/study/study-plan/rest', {
+        method: 'POST',
+        body: { title, subject_id: null, start_at: gmtOffsetIso(new Date()), all_day: false, order: 0, score: null, duration: null }
+      });
+      await fetchTodos();
+    };
+
+    window.toggleTodo = async (idx) => {
+      const t = state.todos[idx];
+      if (!t) return;
+      const done = (t.score != null && t.score > 0);
+      await yptFetch('/study/study-plan/rest', {
+        method: 'PUT',
+        body: { id: t.id, title: t.title || t.t, subject_id: t.subject_id || null, start_at: t.start_at || gmtOffsetIso(new Date()), all_day: false, order: 0, score: done ? null : 1, duration: null }
+      });
+      await fetchTodos();
+    };
+
+    window.deleteTodo = async (id) => {
+      await yptFetch('/study/study-plan/rest', { method: 'DELETE', body: { id } });
+      await fetchTodos();
+    };
+
+    window.loadRanks = async (period) => {
+      state.rankPeriod = period;
+      ['day', 'week', 'month'].forEach(p => {
+        $(`rank-${p}`).className = `px-3 py-1 rounded-lg ${p === period ? 'accent-bg text-white' : 'text-gray-400'}`;
+      });
+      if (!state.selectedGroupId) return;
+      const now = new Date();
+      const d = `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`;
+      const cid = state.user.countryId || 23;
+      const res = await yptFetch(`/logs/group/member/ranks?type=${period}&countryID=${cid}&categoryID=0&groupID=${state.selectedGroupId}&isCam=false&date=${d}&page=1`);
+      state.ranks = (res.ms || res.ranks || []).sort((a, b) => (b.dl?.sm || b.sd || 0) - (a.dl?.sm || a.sd || 0));
+      renderRanks();
+    };
+
+    // Renders
+    function renderHeader() {
+      $('side-user-name').textContent = state.user.nickname || 'YPT User';
+      $('side-user-cat').textContent = state.user.category || 'Students';
+      $('today-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+      $('stat-max-focus').textContent = fmtMs(state.maxMs);
+      $('stat-rest-time').textContent = fmtMs(state.restMs);
+    }
+
+    function getSubjectMs(s) {
+      const title = s.tt || s.t || s.title || 'Study';
+      return s.sm || state.subjectMs[`id_${s.id}`] || state.subjectMs[`t_${title}`] || 0;
+    }
+
+    function renderSubjects() {
+      const runningTitle = state.activeSession?.title;
+      $('live-pill').classList.toggle('hidden', !runningTitle);
+      $('active-subject-label').textContent = runningTitle ? `● Studying ${runningTitle} (synced)` : 'Tap ▶ on any subject below';
+      $('subject-count-label').textContent = `${state.subjects.length} subjects`;
+
+      const totalDay = Math.max(1, state.todayMs);
+      $('subjects-list').innerHTML = state.subjects.map((s, idx) => {
+        const title = s.tt || s.t || s.title || 'Subject';
+        const isRun = runningTitle === title;
+        const baseMs = getSubjectMs(s);
+        const col = colorFromInt(s.co || s.c);
+        const pct = Math.min(100, Math.round((baseMs / totalDay) * 100));
+        return `
+          <div class="bg-black/30 border ${isRun ? 'accent-border studying-glow' : 'border-gray-800/90'} rounded-2xl p-3 transition">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <button onclick="toggleSubject(${idx})" class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition ${isRun ? 'accent-bg text-white shadow-lg shadow-orange-500/30' : 'bg-black/50 border-2 text-gray-200 hover:scale-105'}" style="${!isRun ? `border-color:${col}` : ''}">
+                  ${isRun ? '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>' : '<svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>'}
+                </button>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold truncate text-white">${esc(title)}</div>
+                  <div class="w-28 sm:w-40 h-1.5 bg-gray-800 rounded-full overflow-hidden mt-1.5">
+                    <div class="h-full rounded-full" style="width:${pct}%; background:${col}"></div>
+                  </div>
+                </div>
+              </div>
+              <div data-sub-idx="${idx}" data-base-ms="${baseMs}" class="sub-timer text-sm font-black tabular ${isRun ? 'accent-text' : 'text-gray-300'}">${fmtMs(baseMs)}</div>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="text-xs text-gray-500 text-center py-4">No subjects found.</div>';
+    }
+
+    function renderRoom() {
+      const activeCount = state.members.filter(m => !!m.im).length;
+      $('room-active-count').textContent = activeCount;
+      const sorted = [...state.members].sort((a, b) => (!!b.im - !!a.im) || ((b.dl?.sm || 0) - (a.dl?.sm || 0)));
+
+      $('gp-room').innerHTML = sorted.map(m => {
+        const studying = !!m.im;
+        const baseMs = m.dl?.sm || 0;
+        return `
+          <div class="ypt-card rounded-2xl p-3.5 flex flex-col justify-between transition ${studying ? 'accent-border studying-glow' : 'opacity-85'}">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-2xl flex items-center justify-center ${studying ? 'accent-soft-bg accent-text' : 'bg-black/40 text-gray-500'}">
+                ${studying
+                  ? '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2c.6 3.2-1.5 5.4-1.5 5.4s2.8-.6 3.7-3.1C16.9 6.6 18 9.6 18 12.5 18 16.6 15.3 20 12 20s-6-3.4-6-7.5c0-3.8 2.7-7.7 6-10.5z"/></svg>'
+                  : '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>'}
+              </div>
+              ${!studying ? `<button onclick="shakeMember(${m.ud}, '${esc(m.n)}')" title="Nudge" class="px-2 py-1 rounded-lg bg-black/30 text-xs hover:bg-white/10">👋</button>` : '<span class="text-[10px] font-bold accent-text">LIVE</span>'}
+            </div>
+            <div>
+              <div class="text-xs font-bold truncate text-white">${esc(m.n)}</div>
+              <div class="text-[10px] text-gray-400 truncate">${esc(m.ct || 'Student')}</div>
+              <div data-member-studying="${studying ? '1' : '0'}" data-member-base="${baseMs}" class="member-live-clock text-sm font-black tabular mt-1.5 ${studying ? 'accent-text' : 'text-gray-300'}">${fmtMs(baseMs)}</div>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="col-span-full ypt-card rounded-2xl p-8 text-center text-xs text-gray-400">No group selected. Click <b>🔍 Explore</b> above to join a YPT study group!</div>';
+    }
+
+    function renderChat() {
+      const key = `${state.messages.length}_${state.messages[state.messages.length - 1]?.idx || ''}`;
+      if (key === state.lastMsgKey) return;
+      state.lastMsgKey = key;
+
+      const box = $('chat-messages');
+      if (!state.messages.length) {
+        box.innerHTML = '<div class="text-center text-gray-500 py-14">No messages yet. Say hello!</div>';
+        return;
+      }
+      box.innerHTML = state.messages.map(m => {
+        const sender = m.n || m.nickname || m.senderName || 'Member';
+        const text = m.m || m.message || m.text || (m.img ? '[Photo]' : '');
+        const isMe = (state.user.userId && (m.ud === state.user.userId || m.user_id === state.user.userId)) || sender === state.user.nickname;
+        const idx = m.idx || m.id || 0;
+        const rawTs = m.ca || m.createdAt || m.created_at;
+        const timeStr = rawTs ? new Date(rawTs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+        return `
+          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+            <div class="flex items-center gap-1.5 px-1 mb-0.5 text-[10px] text-gray-400">
+              <span class="font-semibold">${esc(sender)}</span>
+              ${timeStr ? `<span>${timeStr}</span>` : ''}
+            </div>
+            <div class="max-w-[80%] px-3.5 py-2.5 rounded-2xl leading-relaxed ${isMe ? 'accent-bg text-white rounded-br-sm' : 'ypt-card text-gray-100 rounded-bl-sm'}">
+              ${esc(text)}
+            </div>
+            ${idx ? `<div class="flex gap-1.5 mt-1 px-1 opacity-60 hover:opacity-100">
+              <button onclick="reactMsg(${idx}, '🔥')" class="text-[11px]">🔥</button>
+              <button onclick="reactMsg(${idx}, '👏')" class="text-[11px]">👏</button>
+              <button onclick="reactMsg(${idx}, '❤️')" class="text-[11px]">❤️</button>
+            </div>` : ''}
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderDDays() {
+      if (state.ddays.length) {
+        const first = state.ddays[0];
+        const dt = (first.date || first.dt || '').slice(0, 10);
+        const diff = dt ? Math.ceil((new Date(dt + 'T00:00:00') - new Date(studyDateYmd() + 'T00:00:00')) / 86400000) : null;
+        $('dday-title').textContent = first.title || first.t || 'Exam';
+        $('dday-badge').textContent = diff == null ? 'D-?' : (diff > 0 ? `D-${diff}` : (diff === 0 ? 'D-DAY' : `D+${Math.abs(diff)}`));
+      } else {
+        $('dday-title').textContent = 'Tap to add D-Day';
+        $('dday-badge').textContent = 'D-?';
+      }
+      $('ddays-list').innerHTML = state.ddays.map(d => {
+        const dt = (d.date || d.dt || '').slice(0, 10);
+        const diff = dt ? Math.ceil((new Date(dt + 'T00:00:00') - new Date(studyDateYmd() + 'T00:00:00')) / 86400000) : null;
+        const badge = diff == null ? 'D-?' : (diff > 0 ? `D-${diff}` : (diff === 0 ? 'D-DAY' : `D+${Math.abs(diff)}`));
+        return `
+          <div class="flex items-center justify-between bg-black/30 border border-gray-800 rounded-2xl px-3.5 py-2.5 text-xs">
+            <div><span class="font-bold text-white">${esc(d.title || d.t)}</span><div class="text-[11px] text-gray-400">${esc(dt)}</div></div>
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg accent-soft-bg accent-text font-black">${badge}</span>
+              <button onclick="deleteDDay(${d.id || d.idx})" class="text-gray-500 hover:text-red-400">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="text-xs text-gray-500 text-center py-6">No D-Days set yet.</div>';
+    }
+
+    function renderTodos() {
+      $('todos-list').innerHTML = state.todos.map((t, i) => {
+        const done = t.score != null && t.score > 0;
+        return `
+          <div class="flex items-center justify-between bg-black/30 border border-gray-800 rounded-2xl px-3.5 py-2.5 text-xs">
+            <label class="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
+              <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleTodo(${i})" class="accent-orange-500 w-4 h-4 rounded" />
+              <span class="truncate font-medium ${done ? 'line-through text-gray-500' : 'text-gray-100'}">${esc(t.title || t.t)}</span>
+            </label>
+            <button onclick="deleteTodo(${t.id})" class="text-gray-500 hover:text-red-400 px-1">✕</button>
+          </div>
+        `;
+      }).join('') || '<div class="text-xs text-gray-500 text-center py-6">No tasks for today.</div>';
+    }
+
+    function renderInsights() {
+      $('cat-rank-pill').textContent = state.myCatRank ? `Category Rank #${state.myCatRank}` : 'Rank #--';
+      const elapsed = state.activeSession ? Math.max(0, Date.now() - state.activeSession.startedAt) : 0;
+      const items = state.subjects.map(s => {
+        const title = s.tt || s.t || s.title || 'Subject';
+        const ms = getSubjectMs(s) + (state.activeSession?.title === title ? elapsed : 0);
+        return { title, ms, col: colorFromInt(s.co || s.c) };
+      });
+      const total = items.reduce((a, b) => a + b.ms, 0);
+
+      // SVG Donut Chart
+      const r = 52, c = 2 * Math.PI * r;
+      let offset = 0;
+      const slices = total > 0 ? items.filter(x => x.ms > 0).map(x => {
+        const len = (x.ms / total) * c;
+        const seg = `<circle cx="70" cy="70" r="${r}" fill="transparent" stroke="${x.col}" stroke-width="18" stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-offset}" />`;
+        offset += len;
+        return seg;
+      }).join('') : `<circle cx="70" cy="70" r="${r}" f
